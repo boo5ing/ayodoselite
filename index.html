@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AYO DOSUNMU — ELITE COLLECTION</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dark: #07080a;
+    --panel: #0e1015;
+    --border: #1c1f26;
+    --text: #eef0f4;
+    --dim: #44505f;
+    --dim2: #1a1f28;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .header {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-bg {
+    position: absolute;
+    right: -10px; top: -28px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 130px;
+    color: rgba(255,255,255,0.018);
+    line-height: 1;
+    pointer-events: none;
+    letter-spacing: -2px;
+  }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: #4a7fa5;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .badge::before {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 1px;
+    background: #4a7fa5;
+  }
+
+  .player-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 10vw, 72px);
+    line-height: 0.88;
+    letter-spacing: 2px;
+  }
+
+  .player-name em {
+    font-style: normal;
+    color: #236192;
+  }
+
+  .series-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 5px;
+    color: var(--dim);
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  .overall {
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .overall-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--dim);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .overall-bar {
+    flex: 1;
+    height: 2px;
+    background: var(--dim2);
+    overflow: hidden;
+  }
+
+  .overall-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #236192, #78BE20);
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  .overall-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: #78BE20;
+    min-width: 44px;
+    text-align: right;
+  }
+
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 11px 14px 9px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .tab:hover { background: rgba(255,255,255,0.02); }
+  .tab.active { border-bottom-color: var(--tc); }
+
+  .tab-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--tc);
+  }
+
+  .tab-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--dim);
+    transition: color 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab.active .tab-name { color: var(--text); }
+
+  .tab-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 7px;
+    color: var(--dim);
+    letter-spacing: 0.5px;
+  }
+
+  .tab.active .tab-count { color: var(--tc); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* 1/1 */
+  .oneof-section {
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    gap: 20px;
+  }
+
+  .oneof-btn {
+    width: 150px;
+    height: 210px;
+    border: 2px solid var(--tc);
+    background: var(--panel);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .oneof-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255,215,0,0.12) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .oneof-btn.acquired { background: var(--tc); }
+  .oneof-btn.acquired::before { opacity: 1; }
+
+  .oneof-icon { font-size: 38px; line-height: 1; }
+
+  .oneof-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px;
+    letter-spacing: 3px;
+    color: var(--tc);
+    transition: color 0.2s;
+  }
+
+  .oneof-btn.acquired .oneof-text { color: rgba(0,0,0,0.7); }
+
+  .oneof-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+
+  .oneof-btn.acquired .oneof-sub { color: rgba(0,0,0,0.5); }
+
+  .oneof-hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--dim);
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  /* Grid */
+  .grid-section { padding: 18px 24px 28px; }
+
+  .grid-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .grid-stat {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .grid-stat span {
+    font-size: 13px;
+    color: var(--dim);
+    font-family: 'DM Mono', monospace;
+    font-weight: 300;
+  }
+
+  .grid-sublabel {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .pbar-wrap {
+    height: 2px;
+    background: var(--dim2);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .pbar-fill {
+    height: 100%;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  .btn-reset-small {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: var(--dim);
+    background: none;
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    align-self: flex-start;
+  }
+
+  .btn-reset-small:hover { border-color: var(--dim); color: var(--text); }
+
+  .serial-grid {
+    display: grid;
+    gap: 4px;
+  }
+
+  .card-btn {
+    position: relative;
+    aspect-ratio: 2/3;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .card-btn:active { transform: scale(0.93); }
+
+  .card-btn.acquired {
+    background: var(--tc);
+    border-color: var(--tc);
+  }
+
+  .card-btn.acquired::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: rgba(255,255,255,0.2);
+  }
+
+  .card-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(14px, 2.8vw, 20px);
+    line-height: 1;
+    color: var(--dim);
+    transition: color 0.12s;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-check {
+    font-size: 7px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+    opacity: 0;
+    transition: opacity 0.12s;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-slash {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 6px;
+    color: var(--dim);
+    margin-top: 1px;
+    position: relative;
+    z-index: 1;
+    font-weight: 300;
+  }
+
+  .card-btn.acquired .card-check { opacity: 1; }
+
+  /* Dark text on light parallels */
+  .card-btn.acquired.dark-text .card-num  { color: rgba(0,0,0,0.75); }
+  .card-btn.acquired.dark-text .card-check { color: rgba(0,0,0,0.6); }
+  .card-btn.acquired.dark-text .card-slash  { color: rgba(0,0,0,0.4); }
+
+  /* Light text on dark parallels */
+  .card-btn.acquired.light-text .card-num  { color: rgba(255,255,255,0.9); }
+  .card-btn.acquired.light-text .card-check { color: rgba(255,255,255,0.75); }
+  .card-btn.acquired.light-text .card-slash  { color: rgba(255,255,255,0.4); }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    background: #141820;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    padding: 9px 22px;
+    opacity: 0;
+    transition: all 0.25s cubic-bezier(.4,0,.2,1);
+    pointer-events: none;
+    z-index: 10000;
+    white-space: nowrap;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .footer {
+    padding: 14px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .footer-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: #1e2530;
+    text-transform: uppercase;
+  }
+
+  @keyframes pop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(0.90); }
+    70%  { transform: scale(1.07); }
+    100% { transform: scale(1); }
+  }
+  .popping { animation: pop 0.26s ease; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-bg">ELITE</div>
+  <div class="badge">Minnesota Timberwolves · 2024-25</div>
+  <div class="player-name">AYO<br><em>DOSUNMU</em></div>
+  <div class="series-label">Panini Donruss Elite · Full Parallel Set</div>
+</header>
+
+<div class="overall">
+  <div class="overall-label">Overall</div>
+  <div class="overall-bar"><div class="overall-fill" id="overall-fill"></div></div>
+  <div class="overall-pct" id="overall-pct">0%</div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<footer class="footer">
+  <span class="footer-text">Tap to mark acquired</span>
+  <span class="footer-text">Donruss Elite</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PARALLELS = [
+  { id:'orange',   name:'Orange',        shortName:'Orange',   total:210, color:'#E87722', textStyle:'dark-text'  },
+  { id:'blue',     name:'Blue',          shortName:'Blue',     total:99,  color:'#236192', textStyle:'light-text' },
+  { id:'red',      name:'Red',           shortName:'Red',      total:88,  color:'#C8102E', textStyle:'light-text' },
+  { id:'purple',   name:'Purple',        shortName:'Purple',   total:49,  color:'#7B2D8B', textStyle:'light-text' },
+  { id:'bronze',   name:'Bronze FOTL',   shortName:'Bronze',   total:17,  color:'#9C6B3C', textStyle:'light-text' },
+  { id:'green',    name:'Green',         shortName:'Green',    total:12,  color:'#78BE20', textStyle:'dark-text'  },
+  { id:'gold',     name:'Gold',          shortName:'Gold',     total:10,  color:'#CE9C3A', textStyle:'dark-text'  },
+  { id:'lucky',    name:'Lucky Asia',    shortName:'Lucky',    total:8,   color:'#E8003D', textStyle:'light-text' },
+  { id:'platinum', name:'Platinum FOTL', shortName:'Plat',     total:3,   color:'#B0BEC5', textStyle:'dark-text'  },
+  { id:'elite',    name:'Elite 1/1',     shortName:'1/1',      total:1,   color:'#FFD700', textStyle:'dark-text'  },
+];
+
+const STORAGE_KEY = 'dosunmu_full_v1';
+let state = {};
+
+function loadState() {
+  try { state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch(e) { state = {}; }
+  PARALLELS.forEach(p => {
+    if (!Array.isArray(state[p.id])) state[p.id] = [];
+  });
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function updateOverall() {
+  const total = PARALLELS.reduce((s,p) => s + p.total, 0);
+  const got   = PARALLELS.reduce((s,p) => s + state[p.id].length, 0);
+  const pct   = Math.round(got / total * 100);
+  document.getElementById('overall-fill').style.width = pct + '%';
+  document.getElementById('overall-pct').textContent  = pct + '%';
+}
+
+function updatePanel(p) {
+  const got = state[p.id].length;
+  const pct = Math.round(got / p.total * 100);
+
+  const statEl = document.getElementById(`stat-${p.id}`);
+  if (statEl) statEl.textContent = got;
+
+  const remEl = document.getElementById(`rem-${p.id}`);
+  if (remEl) remEl.textContent = p.total - got;
+
+  const barEl = document.getElementById(`bar-${p.id}`);
+  if (barEl) barEl.style.width = pct + '%';
+
+  const tcEl = document.getElementById(`tabcount-${p.id}`);
+  if (tcEl) tcEl.textContent = `${got}/${p.total}`;
+}
+
+function toggleCard(p, n) {
+  const idx = state[p.id].indexOf(n);
+  const btn = document.getElementById(`card-${p.id}-${n}`);
+  if (idx >= 0) {
+    state[p.id].splice(idx, 1);
+    btn.classList.remove('acquired', p.textStyle);
+    showToast(`${p.shortName} #${String(n).padStart(String(p.total).length,'0')} REMOVED`);
+  } else {
+    state[p.id].push(n);
+    btn.classList.remove('popping');
+    void btn.offsetWidth;
+    btn.classList.add('acquired', p.textStyle, 'popping');
+    showToast(`${p.shortName} #${String(n).padStart(String(p.total).length,'0')} GOT ✓`);
+  }
+  saveState();
+  updatePanel(p);
+  updateOverall();
+}
+
+function toggle1of1(pid) {
+  const p = PARALLELS.find(x => x.id === pid);
+  const btn = document.getElementById(`oneof-${pid}`);
+  if (state[p.id].length > 0) {
+    state[p.id] = [];
+    btn.classList.remove('acquired');
+    showToast(`${p.name.toUpperCase()} REMOVED`);
+  } else {
+    state[p.id] = [1];
+    btn.classList.remove('popping');
+    void btn.offsetWidth;
+    btn.classList.add('acquired', 'popping');
+    showToast(`${p.name.toUpperCase()} ACQUIRED ✓`);
+  }
+  saveState();
+  updatePanel(p);
+  updateOverall();
+}
+
+function resetParallel(pid) {
+  const p = PARALLELS.find(x => x.id === pid);
+  if (state[pid].length === 0) return;
+  if (!confirm(`${p.name} をリセットしますか？`)) return;
+  state[pid] = [];
+  document.querySelectorAll(`[id^="card-${pid}-"]`).forEach(b => {
+    b.classList.remove('acquired', p.textStyle);
+  });
+  saveState();
+  updatePanel(p);
+  updateOverall();
+  showToast(`${p.shortName} RESET`);
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`tab-${id}`).classList.add('active');
+  document.getElementById(`panel-${id}`).classList.add('active');
+}
+
+function build() {
+  const tabsEl   = document.getElementById('tabs');
+  const panelsEl = document.getElementById('panels');
+
+  PARALLELS.forEach((p, i) => {
+    // TAB
+    const tab = document.createElement('div');
+    tab.className = 'tab' + (i === 0 ? ' active' : '');
+    tab.id = `tab-${p.id}`;
+    tab.style.setProperty('--tc', p.color);
+    tab.innerHTML = `
+      <div class="tab-dot"></div>
+      <div class="tab-name">${p.shortName}</div>
+      <div class="tab-count" id="tabcount-${p.id}">0/${p.total}</div>
+    `;
+    tab.addEventListener('click', () => switchTab(p.id));
+    tabsEl.appendChild(tab);
+
+    // PANEL
+    const panel = document.createElement('div');
+    panel.className = 'panel' + (i === 0 ? ' active' : '');
+    panel.id = `panel-${p.id}`;
+    panel.style.setProperty('--tc', p.color);
+
+    if (p.total === 1) {
+      const has = state[p.id].length > 0;
+      panel.innerHTML = `
+        <div class="oneof-section">
+          <button class="oneof-btn ${has ? 'acquired' : ''}" id="oneof-${p.id}" onclick="toggle1of1('${p.id}')">
+            <div class="oneof-icon">👑</div>
+            <div class="oneof-text">1 / 1</div>
+            <div class="oneof-sub">${p.name}</div>
+          </button>
+          <div class="oneof-hint">The only one in existence</div>
+        </div>
+      `;
+    } else {
+      // determine columns based on total
+      let minW;
+      if      (p.total <= 12)  minW = '68px';
+      else if (p.total <= 49)  minW = '56px';
+      else if (p.total <= 99)  minW = '50px';
+      else                     minW = '46px';
+
+      panel.innerHTML = `
+        <div class="grid-section">
+          <div class="grid-top">
+            <div>
+              <div class="grid-stat"><span id="stat-${p.id}">0</span> <span>/ ${p.total} acquired</span></div>
+              <div class="grid-sublabel"><span id="rem-${p.id}">${p.total}</span> remaining</div>
+            </div>
+            <button class="btn-reset-small" onclick="resetParallel('${p.id}')">Reset</button>
+          </div>
+          <div class="pbar-wrap">
+            <div class="pbar-fill" id="bar-${p.id}" style="background:${p.color}"></div>
+          </div>
+          <div class="serial-grid" id="grid-${p.id}" style="grid-template-columns:repeat(auto-fill,minmax(${minW},1fr))"></div>
+        </div>
+      `;
+
+      panelsEl.appendChild(panel);
+
+      const grid = panel.querySelector(`#grid-${p.id}`);
+      const pad  = String(p.total).length;
+
+      for (let n = 1; n <= p.total; n++) {
+        const isAcq = state[p.id].includes(n);
+        const btn = document.createElement('button');
+        btn.className = 'card-btn' + (isAcq ? ` acquired ${p.textStyle}` : '');
+        btn.id = `card-${p.id}-${n}`;
+        btn.innerHTML = `
+          <div class="card-num">${String(n).padStart(pad,'0')}</div>
+          <div class="card-check">✓</div>
+          <div class="card-slash">/${p.total}</div>
+        `;
+        btn.addEventListener('click', () => toggleCard(p, n));
+        grid.appendChild(btn);
+      }
+      return;
+    }
+
+    panelsEl.appendChild(panel);
+  });
+}
+
+loadState();
+build();
+PARALLELS.forEach(p => updatePanel(p));
+updateOverall();
+</script>
+</body>
+</html>
